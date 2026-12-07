@@ -8,6 +8,7 @@ let package = Package(
     targets: [
         .target(name: "QuietLineCore"),
         .executableTarget(name: "QuietLine", dependencies: ["QuietLineCore"]),
-        .testTarget(name: "QuietLineCoreTests", dependencies: ["QuietLineCore"])
+        .testTarget(name: "QuietLineCoreTests", dependencies: ["QuietLineCore"]),
+        .testTarget(name: "QuietLineAppTests", dependencies: ["QuietLine", "QuietLineCore"])
     ]
 )

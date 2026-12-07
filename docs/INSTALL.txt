@@ -2,14 +2,17 @@ Quiet Line for Mac
 macOS 14+ | Universal: Apple Silicon + Intel
 
 安装
-1. 打开 Quiet-Line-0.4.2-macOS-universal.dmg。
+1. 打开 Quiet-Line-0.5.0-macOS-universal.dmg。
 2. 将 Quiet Line.app 拖到旁边的 Applications（应用程序）。
 3. 从「应用程序」打开 Quiet Line。
-4. 选择标的后，把透明曲线拖到桌面合适位置。
+4. 勾选多个标的，把每条透明曲线分别拖到桌面合适位置。
 
-黄金、白银：在左侧点「黄金 · XAU」或「白银 · XAG」，显示对应币安永续合约价格。
+黄金、白银：在左侧同时勾选「黄金 · XAU」和「白银 · XAG」，显示对应币安永续合约价格。
 
-双击曲线可以隐藏。再次显示时，点菜单栏曲线图标，打开设置，点「显示曲线」。
+点击名称调整该条曲线的颜色、文字、尺寸和时间范围，取消勾选可从桌面移除。
+双击只隐藏当前这条。再次显示时，打开设置，选择标的，点「显示本条」。
+「全部隐藏 / 全部显示」可统一收起或恢复组合；菜单栏也提供同样操作。
+组合、每条位置和外观均会在重启后恢复。
 
 文字曲线
 在设置里将「显示方式」切到「文字曲线」，输入短句或点「导入 TXT…」读取小说。
@@ -37,8 +40,8 @@ Apple 指引：https://support.apple.com/en-us/102445
 English
 1. Open the DMG, then drag Quiet Line.app onto Applications.
 2. Open Quiet Line from Applications. No developer tools are required to run it.
-3. Choose a symbol, drag the transparent curve into place, and double-click to hide.
-4. Use the menu-bar curve icon to open settings and restore the curve.
+3. Check multiple symbols, drag each transparent curve into place, and double-click one to hide it.
+4. Click a symbol name to edit its appearance. Use 显示本条 to restore it, or 全部显示 to show all.
 5. Select 文字曲线 (Text curve) to type a sentence or import a local TXT novel.
    Adjust speed (0 pauses) and font size. Text follows the real market shape and loops.
 

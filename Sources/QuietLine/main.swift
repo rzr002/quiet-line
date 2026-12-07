@@ -5,28 +5,29 @@ import QuietLineCore
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
-    var overlay: OverlayController!
+    var overlay: DesktopOverlayController!
     var settings: NSWindow!
     var statusItem: NSStatusItem!
     var visibilityItem: NSMenuItem!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        overlay = OverlayController(model: model)
-        overlay.curve.onHide = { [weak self] in self?.model.visible = false }
+        overlay = DesktopOverlayController()
         model.onVisualChange = { [weak self] in self?.updatePresentation() }
         buildSettings()
         buildMenus()
+        updatePresentation()
         model.start()
         showSettings()
     }
+    func applicationWillTerminate(_ notification: Notification) { model.stop() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         showSettings()
         return false
     }
     private func buildSettings() {
-        settings = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 672),
+        settings = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 700),
                             styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
         settings.title = "Quiet Line"
         settings.titleVisibility = .hidden
@@ -44,7 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let open = NSMenuItem(title: "打开设置…", action: #selector(showSettings), keyEquivalent: "")
         open.target = self
         menu.addItem(open)
-        visibilityItem = NSMenuItem(title: "隐藏曲线", action: #selector(toggleVisibility), keyEquivalent: "")
+        visibilityItem = NSMenuItem(title: "全部隐藏", action: #selector(toggleVisibility), keyEquivalent: "")
         visibilityItem.target = self
         menu.addItem(visibilityItem)
         menu.addItem(.separator())
@@ -80,14 +81,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     private func updatePresentation() {
         overlay.update(model: model)
-        visibilityItem?.title = model.visible ? "隐藏曲线" : "显示曲线"
+        visibilityItem?.title = model.hasVisibleCurves ? "全部隐藏" : "全部显示"
+        visibilityItem?.isEnabled = !model.curves.isEmpty
     }
     @objc func showSettings() {
         settings.deminiaturize(nil)
         settings.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
-    @objc func toggleVisibility() { model.visible.toggle() }
+    @objc func toggleVisibility() { model.toggleAll() }
     @objc func quitApp() { NSApp.terminate(nil) }
 }
 

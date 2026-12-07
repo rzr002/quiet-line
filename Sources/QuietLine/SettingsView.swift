@@ -9,6 +9,68 @@ private let muted = Color(red: 0.47, green: 0.49, blue: 0.45)
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     let onDismiss: () -> Void
+    var body: some View {
+        HStack(spacing: 0) {
+            sidebar
+            Rectangle().fill(darkInk.opacity(0.10)).frame(width: 1)
+            CurveSettingsView(model: model.selectedCurve, desktop: model, onDismiss: onDismiss)
+                .id(model.selectedCurve.selected.id)
+        }
+        .frame(width: 760, height: 700)
+        .background(paper).foregroundStyle(darkInk).tint(darkInk).preferredColorScheme(.light)
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("quiet line").font(.system(size: 25, weight: .regular, design: .serif)).tracking(-1)
+                Text("勾选标的，一起看。").font(.system(size: 11)).foregroundStyle(muted)
+            }.padding(.top, 30).padding(.horizontal, 20)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach([Venue.perpetual, Venue.spot], id: \.self) { group in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(group.title).font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(muted).padding(.horizontal, 12).padding(.bottom, 4)
+                            ForEach(model.instruments.filter { ($0.venue ?? .spot) == group }) { item in
+                                HStack(spacing: 0) {
+                                    Button { model.setIncluded(item, !model.isIncluded(item)) } label: {
+                                        Image(systemName: model.isIncluded(item) ? "checkmark.square.fill" : "square")
+                                            .font(.system(size: 12)).foregroundStyle(model.isIncluded(item) ? darkInk : muted)
+                                            .frame(width: 28, height: 36).contentShape(Rectangle())
+                                    }.buttonStyle(.plain)
+                                        .accessibilityLabel((model.isIncluded(item) ? "移出桌面：" : "加入桌面：") + item.name)
+                                    Button { model.selectCurve(item) } label: {
+                                        HStack(spacing: 7) {
+                                            Circle().fill(model.curves.first(where: { $0.selected.id == item.id })?.visible == true ? Color.green.opacity(0.65) : .clear)
+                                                .frame(width: 4, height: 4)
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(item.name).font(.system(size: 12, weight: model.selectedCurve.selected.id == item.id ? .semibold : .regular))
+                                                Text(item.symbol).font(.system(size: 9, design: .monospaced)).foregroundStyle(muted)
+                                            }
+                                            Spacer(minLength: 0)
+                                        }
+                                        .padding(.horizontal, 10).padding(.vertical, 7)
+                                        .background(model.selectedCurve.selected.id == item.id ? darkInk.opacity(0.07) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                                        .contentShape(Rectangle())
+                                    }.buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+                }.padding(.horizontal, 8)
+            }
+            Text("桌面组合 · \(model.curves.count) 条曲线").font(.system(size: 10)).foregroundStyle(muted)
+                .padding(.horizontal, 20).padding(.bottom, 20)
+        }.frame(width: 204).background(darkInk.opacity(0.025))
+    }
+
+}
+
+private struct CurveSettingsView: View {
+    @ObservedObject var model: CurveModel
+    @ObservedObject var desktop: AppModel
+    let onDismiss: () -> Void
     @State private var code = ""
     @State private var venue: Venue = .perpetual
     @State private var addError: String?
@@ -16,26 +78,20 @@ struct SettingsView: View {
     @State private var textError: String?
 
     var body: some View {
-        HStack(spacing: 0) {
-            sidebar
-            Rectangle().fill(darkInk.opacity(0.10)).frame(width: 1)
-            VStack(alignment: .leading, spacing: 22) {
-                header
-                preview
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
-                        displayMode
-                        if model.curveMode == .text { textControls }
-                        appearance
-                    }.padding(.trailing, 4)
-                }
-                footer
+        VStack(alignment: .leading, spacing: 18) {
+            header
+            preview
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    displayMode
+                    if model.curveMode == .text { textControls }
+                    appearance
+                }.padding(.trailing, 4)
             }
-            .padding(.horizontal, 28).padding(.top, 28).padding(.bottom, 22)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            footer
         }
-        .frame(width: 700, height: 672)
-        .background(paper).foregroundStyle(darkInk).tint(darkInk).preferredColorScheme(.light)
+        .padding(.horizontal, 26).padding(.top, 24).padding(.bottom, 20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .fileImporter(isPresented: $importingText, allowedContentTypes: [.plainText]) { result in
             do {
                 let url = try result.get()
@@ -51,55 +107,20 @@ struct SettingsView: View {
         }
     }
 
-    private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("quiet line").font(.system(size: 25, weight: .regular, design: .serif)).tracking(-1)
-                Text("只留一条线。").font(.system(size: 11)).foregroundStyle(muted)
-            }.padding(.top, 30).padding(.horizontal, 20)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    ForEach([Venue.perpetual, Venue.spot], id: \.self) { group in
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(group.title).font(.system(size: 10, weight: .medium))
-                                .foregroundStyle(muted).padding(.horizontal, 12).padding(.bottom, 4)
-                            ForEach(model.instruments.filter { ($0.venue ?? .spot) == group }) { item in
-                                Button { model.select(item) } label: {
-                                    HStack(spacing: 7) {
-                                        Circle().fill(model.selected.id == item.id ? darkInk : .clear).frame(width: 4, height: 4)
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(item.name).font(.system(size: 12, weight: model.selected.id == item.id ? .semibold : .regular))
-                                            Text(item.symbol).font(.system(size: 9, design: .monospaced)).foregroundStyle(muted)
-                                        }
-                                        Spacer(minLength: 0)
-                                    }
-                                    .padding(.horizontal, 10).padding(.vertical, 7)
-                                    .background(model.selected.id == item.id ? darkInk.opacity(0.07) : .clear, in: RoundedRectangle(cornerRadius: 5))
-                                    .contentShape(Rectangle())
-                                }.buttonStyle(.plain)
-                            }
-                        }
-                    }
-                }.padding(.horizontal, 8)
-            }
-            Text("标的只在这里出现").font(.system(size: 10)).foregroundStyle(muted)
-                .padding(.horizontal, 20).padding(.bottom, 20)
-        }.frame(width: 184).background(darkInk.opacity(0.025))
-    }
-
     private var header: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack {
                 Text("你的桌面，只留走势。")
                     .font(.system(size: 23, weight: .regular, design: .serif)).tracking(-0.7)
                 Spacer()
-                Text("QUIET LINE").font(.system(size: 9, design: .monospaced)).foregroundStyle(muted)
+                Button(desktop.hasVisibleCurves ? "全部隐藏" : "全部显示") { desktop.toggleAll() }
+                    .controlSize(.mini).disabled(desktop.curves.isEmpty)
             }
             HStack {
                 Text(model.curveMode == .line ? "一条曲线，一个呼吸的点。其余都藏起来。" : "让文字沿着行情起伏，慢慢读，也慢慢看。")
                     .font(.system(size: 11)).foregroundStyle(muted)
                 Spacer(minLength: 8)
-                Button(model.visible ? "隐藏曲线" : "显示曲线") { model.visible.toggle() }.controlSize(.mini)
+                Button(desktop.isIncluded(model.selected) ? (model.visible ? "隐藏本条" : "显示本条") : "添加到桌面") { desktop.toggleSelectedVisibility() }.controlSize(.mini)
             }
         }
     }
@@ -140,7 +161,9 @@ struct SettingsView: View {
     }
 
     private var status: String {
-        if model.error != nil { return "暂不可用 · 曲线已隐藏，10 秒后重试" }
+        if !desktop.isIncluded(model.selected) { return "未加入桌面 · 点「添加到桌面」或勾选左侧标的" }
+        if !model.visible { return "本条已隐藏 · 点「显示本条」恢复" }
+        if model.error != nil { return "本条暂不可用 · 其他曲线继续更新，10 秒后重试" }
         guard let series = model.series, let last = series.points.last else { return "Binance · 24 小时交易 · 每 2 秒更新" }
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm:ss"
@@ -240,7 +263,7 @@ struct SettingsView: View {
             if let message = addError ?? model.error {
                 Text(message).font(.system(size: 10)).foregroundStyle(.brown).lineLimit(2)
             } else {
-                Text(model.series.map { $0.source + (model.curveMode == .line ? " · 呼吸表示行情更新中" : " · 字形走势随行情更新") } ?? "选择左侧标的，即可挂到桌面")
+                Text(model.series.map { $0.source + (model.curveMode == .line ? " · 呼吸表示行情更新中" : " · 字形走势随行情更新") } ?? "勾选左侧标的加入桌面，点击名称调整本条")
                     .font(.system(size: 9)).foregroundStyle(muted)
             }
             HStack {
@@ -260,13 +283,13 @@ struct SettingsView: View {
         }
     }
     private func addInstrument() {
-        do { try model.add(code, venue: venue); code = ""; addError = nil }
+        do { try desktop.add(code, venue: venue); code = ""; addError = nil }
         catch { addError = error.localizedDescription }
     }
 }
 
 private struct CurvePreview: NSViewRepresentable {
-    @ObservedObject var model: AppModel
+    @ObservedObject var model: CurveModel
     func makeNSView(context: Context) -> CurveView {
         let view = CurveView()
         view.allowsInteraction = false

@@ -6,7 +6,7 @@
 
 **One market curve on your desktop.**
 
-Choose a symbol, place its transparent curve in a corner, and double-click to hide it. Keep the line and endpoint, or let a sentence or novel scroll along the real price shape. Symbol names and settings live in a separate window.
+Check several symbols to build your own combination, such as gold + silver or QQQ + BTC. Place each transparent curve anywhere on your desktop and double-click one to hide it. Each can show a line and endpoint or scrolling text along the real price shape. Symbol names and settings live in a separate window.
 
 [Download for Mac](https://github.com/rzr002/quiet-line/releases/latest) · [简体中文](README.md) · [Development](docs/DEVELOPMENT.md) · [Report an issue](https://github.com/rzr002/quiet-line/issues)
 
@@ -20,15 +20,19 @@ Choose a symbol, place its transparent curve in a corner, and double-click to hi
 
 | Action | Interaction |
 | --- | --- |
-| Choose a symbol | Click it in settings |
+| Combine symbols | Check multiple symbols in settings; uncheck to remove one |
+| Edit one curve | Click its name to adjust its own appearance and time range |
 | Place the curve | Drag its transparent window |
 | Hide it | Double-click the curve area |
-| Bring it back | Open settings and click 显示曲线 (Show curve) |
+| Bring it back | Select its name and click 显示本条 (Show this curve) |
+| Hide or show everything | Use 全部隐藏 / 全部显示 in settings or the menu bar |
 | Form the curve with text | Select 文字曲线 (Text curve), type text or import a TXT file |
 | Adjust its appearance | Change color, opacity, stroke width and dimensions |
 | Open settings or quit | Use the curve icon in the macOS menu bar |
 
 The borderless window stays above other windows while settings can be closed separately. Its small endpoint breathes while the data is fresh and the connection is healthy. New prices move the endpoint with a short transition.
+
+Each symbol has its own window, saved position, appearance and feed updates. One unavailable feed does not stop the others. Your combination is restored after restarting. Curves are normalized independently; their heights do not compare absolute returns.
 
 ## Read along the curve
 
@@ -44,11 +48,11 @@ Characters travel at a constant speed along the curve, slowing their horizontal 
 
 ### Install the DMG
 
-**[Download Quiet Line 0.4.2 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.4.2/Quiet-Line-0.4.2-macOS-universal.dmg)** · [ZIP alternative](https://github.com/rzr002/quiet-line/releases/download/v0.4.2/Quiet-Line-0.4.2-macOS-universal.zip)
+**[Download Quiet Line 0.5.0 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.5.0/Quiet-Line-0.5.0-macOS-universal.dmg)** · [ZIP alternative](https://github.com/rzr002/quiet-line/releases/download/v0.5.0/Quiet-Line-0.5.0-macOS-universal.zip)
 
 1. Open the DMG and drag `Quiet Line.app` onto **Applications**.
 2. Open Quiet Line from Applications. Quit an existing copy before replacing it.
-3. Choose a symbol, drag the curve into place, then click 收起设置 (Close settings).
+3. Check the symbols you want, drag each curve into place, then click 收起设置 (Close settings).
 
 The download is precompiled and does not require Swift, Xcode or Python to run. Requires macOS 14+. The Universal binary contains both Apple Silicon and Intel slices.
 
@@ -78,7 +82,7 @@ You can also double-click `启动.command` in an existing source folder. Rebuild
 
 QQQUSDT is selected by default. Choose 永续 (perpetual) or 现货 (spot) in settings to add another symbol.
 
-Click 黄金 · XAU (gold) or 白银 · XAG (silver) in the sidebar. Both work in line and text modes and show Binance perpetual-contract prices, which can differ from spot metal quotes.
+Check 黄金 · XAU (gold) and 白银 · XAG (silver) in the sidebar to watch both together. Both work in line and text modes and show Binance perpetual-contract prices, which can differ from spot metal quotes.
 
 **QQQUSDT is a perpetual contract. Its price can differ from QQQ ETF shares and the Nasdaq index.** Contract availability depends on the upstream market and the current network.
 
@@ -86,12 +90,12 @@ Click 黄金 · XAU (gold) or 白银 · XAG (silver) in the sidebar. Both work i
 
 Choose a 1-hour, 4-hour or 24-hour window. Quiet Line loads historical candles and then targets a two-second interval for the latest aggregate trade. It updates the last point within the current bucket and advances the window when a new bucket begins.
 
-Hiding the curve pauses scheduled requests. A stale connection stops the breathing endpoint; a failed request hides the curve and displays an error in settings. Network delay, upstream processing and quiet trading periods affect what changes on screen.
+Hiding or removing a curve pauses its scheduled requests while other symbols continue updating. A stale connection stops its breathing endpoint; a failed request hides only that curve and displays an error in settings. Network delay, upstream processing and quiet trading periods affect what changes on screen.
 
 The y-range is normalized to the visible series. Curve height is not an absolute return comparison between symbols.
 
 ## Scope
 
-This is a macOS-only, single-curve demo. It reads public market data without account credentials and does not execute trades. Preferences stay on the local Mac.
+This is a macOS-only demo with independently placed curves. It reads public market data without account credentials and does not execute trades. Preferences stay on the local Mac.
 
 For connectivity, tests and build details, see [Development](docs/DEVELOPMENT.md). Report issues with your macOS version, symbol, spot/perpetual selection and the error shown in settings.

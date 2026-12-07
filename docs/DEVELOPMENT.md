@@ -33,7 +33,7 @@ SWIFTPM_MODULECACHE_OVERRIDE="$PWD/.build/module-cache" \
 swift test --disable-sandbox
 ```
 
-单元测试不请求网络。覆盖范围包括：交易对输入、现货/永续路由、行情错误、成交时间、滚动时间桶、曲线归一化、数据过期、文字循环布局、长文本定位及 TXT 编码。
+单元测试不请求网络。覆盖范围包括：交易对输入、现货/永续路由、行情错误、成交时间、滚动时间桶、曲线归一化、数据过期、文字循环布局、长文本定位及 TXT 编码，以及多曲线组合增删、独立偏好、旧设置迁移、独立错误、隐藏恢复和取消请求后的晚到响应。
 
 有网络时可手动验证内置 QQQUSDT、SPYUSDT、NVDAUSDT 的历史曲线和最新成交：
 
@@ -69,14 +69,20 @@ QUIETLINE_PROXY_PORT=7890 "dist/Quiet Line.app/Contents/MacOS/QuietLine"
 - `1 小时 / 4 小时` 使用 `1m` K 线，分别保留 60 / 240 个点。
 - `24 小时` 使用 `5m` K 线，保留 288 个点。
 - 最新聚合成交按交易所时间戳更新最后一个时间桶，旧成交不会将序列倒退。
-- 目标请求周期为 2 秒；请求串行进行，网络耗时会延长实际间隔。
+- 每条曲线的目标请求周期为 2 秒；同一标的请求串行进行，多个标的独立运行，网络耗时会延长实际间隔。
 - 线条模式只显示曲线、末端点和轻微光晕；文字模式只显示沿价格形状排布的正向字符。设置页显示来源与成交时间。
 - 纵轴为当前可见价格的最小值到最大值，不能通过曲线高度比较绝对收益。
 - 永续合约、股票现货与指数是不同的价格序列。
 
 ## 本地状态
 
-标的、外观、位置及自定义文字保存在 `dev.quietline.demo` 偏好域。导入 TXT 后保存的是文本内容，不会在后台继续读取源文件，也不会上传文本。应用不读取交易账户。只有当前选择的公开标的会发往对应行情源。
+标的、外观、位置及自定义文字保存在 `dev.quietline.demo` 偏好域。`desktopCurves` 保存桌面组合，`desktopSelected` 保存设置页焦点；`curve.<venue:symbol>.*` 保存各条的外观、时间范围、文字、位置和隐藏状态。首次升级继承旧版偏好和原标的位置。导入 TXT 后保存的是文本内容，不会在后台继续读取源文件，也不会上传文本。应用不读取交易账户。桌面显示的公开标的及手动打开预览的标的会发往对应行情源。
+
+## 多曲线
+
+`AppModel` 管理组合、设置焦点和 `CurveModel` 缓存。每个 `CurveModel` 仅对应一个固定标的，拥有自己的请求任务、轮询任务、失败重试状态和取消令牌；隐藏会取消未完成请求，移除还会停止轮询。晚到响应不得写回已取消状态。`MarketFeed` 协议用于在离线测试中独立控制每个行情源。
+
+`DesktopOverlayController` 按标的 ID 管理多个 `OverlayController`。新增浮窗自动错开，拖动坐标按标的保存，双击只修改当前模型的隐藏状态。颜色、尺寸、时间范围、显示模式和文字都只影响设置页当前选中的那一条；全部隐藏/显示明确作用于整个组合。
 
 ## 文字曲线
 
@@ -94,6 +100,7 @@ QUIETLINE_PROXY_PORT=7890 "dist/Quiet Line.app/Contents/MacOS/QuietLine"
 | `Sources/QuietLineCore` | 行情请求、解析、时间桶更新、曲线与活动状态 |
 | `Sources/QuietLine` | 设置界面、菜单栏、透明窗口 |
 | `Tests/QuietLineCoreTests` | 离线单元测试 |
+| `Tests/QuietLineAppTests` | 组合状态、偏好迁移、独立行情生命周期测试 |
 | `scripts/build.sh` | 本机应用和 ZIP 打包 |
 | `scripts/make-showcase.py` | 生成 README 示意素材与应用图标，需 Pillow |
 | `scripts/package-release.sh` | Universal 应用、DMG、ZIP 和校验文件 |

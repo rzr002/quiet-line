@@ -1,28 +1,28 @@
 # Product Marketing Context
 
-**Document version:** v4
+**Document version:** v5
 **Last updated:** 2026-12-07
 **Status:** Drafted from the implementation and the owner's requirements. Marketing performance has not been measured.
 
 ## Product overview
 
-**One-liner:** A transparent macOS market curve, drawn as a line or scrolling text.
+**One-liner:** Transparent macOS market curves, combined freely and drawn as lines or scrolling text.
 **Chinese headline:** 屏幕上，只留一条线。
 **Product:** Quiet Line, an early native macOS demo built with SwiftUI and AppKit.
 **Category:** Minimal desktop market widget.
 **Business model:** Personal project; no pricing or paid offer has been established.
 
-Choose one symbol in a separate settings window, place the transparent curve on the desktop, and double-click it to hide. Restore it from settings. Names and prices stay in settings. The floating view draws a line and endpoint, or upright text following the real price shape.
+Check several symbols in a separate settings window, place each transparent curve on the desktop, and double-click one to hide it. Restore it individually or show/hide the whole combination. Each has its own appearance, position, time range and text. Names and prices stay in settings. Each floating view draws a line and endpoint, or upright text following the real price shape.
 
 ## Audience and job
 
 The initial audience is Mac users who already know which market they follow and want to glance at its shape while keeping another application in front. They want a downloadable Mac app that can be installed without developer tools.
 
-- Keep one chosen curve visible in a small part of the desktop.
+- Keep a chosen combination of curves visible in small parts of the desktop.
 - Hide it with a double-click and restore it deliberately from settings.
 - Recognize price movement without reading a symbol or price on the floating view.
 
-The application currently has a Chinese settings interface. A Universal DMG is available for macOS 14+; a Windows version, English interface, Apple-notarized build, and multi-curve mode are not implemented.
+The application currently has a Chinese settings interface. A Universal DMG is available for macOS 14+; a Windows version, English interface and Apple-notarized build are not implemented.
 
 ## Problems and alternatives
 
@@ -37,7 +37,8 @@ The distinctive behavior to show is the actual transparent curve: one selected s
 | A small shape stays in view | Transparent borderless floating NSPanel | Sources/QuietLine/Overlay.swift |
 | The symbol stays in settings | Custom drawing renders a path, endpoint and halo, or the chosen text | Sources/QuietLine/Overlay.swift |
 | Hiding takes one gesture | Double-click callback sets visible=false | Sources/QuietLine/main.swift |
-| Real prices move the endpoint | Historical candles plus latest aggregate trade, targeted every two seconds | Sources/QuietLineCore/FeedClient.swift; Sources/QuietLine/AppModel.swift |
+| Real prices move each endpoint | Independent history and trade requests per symbol, targeted every two seconds | Sources/QuietLineCore/FeedClient.swift; Sources/QuietLine/CurveModel.swift |
+| Watch a chosen combination | Checkbox selection, independent windows and per-symbol saved settings | Sources/QuietLine/AppModel.swift; Sources/QuietLine/Overlay.swift |
 | A quiet desktop appearance | Adjustable color, opacity, thickness and dimensions | Sources/QuietLine/SettingsView.swift |
 | Read a sentence or novel along the shape | Local TXT import, looping text, adjustable speed and font size | Sources/QuietLineCore/TextCurve.swift; Sources/QuietLine/SettingsView.swift; Sources/QuietLine/Overlay.swift |
 
@@ -48,6 +49,7 @@ Owner's design requirements, not external testimonials:
 - “透明窗口挂在某一个地方只显示一条纯粹的曲线”
 - “双击就是隐藏，要再次开启就去那页面里点出”
 - “可以把小说和股票曲线结合，或者一个固定的句子进行循环”
+- “同时显示黄金和白银两条曲线或者和别的标的，我自己随意组合”
 
 Use: 一条线、透明、曲线、双击隐藏、设置页恢复、macOS demo。
 Avoid: invisible, undetectable, guaranteed real time, full stock-market coverage, guaranteed privacy, trading terminal, proven productivity gains.
@@ -74,6 +76,7 @@ Plain, restrained, concrete. Lead with what appears on screen. Keep the existing
 - Automated tests cover parsing, symbol routing, stale-data activity, and rolling price-series updates. A passing test count is build evidence, not a usage or market-performance claim.
 - Live requests for QQQUSDT, SPYUSDT and NVDAUSDT succeeded during development on 2026-11-11. Availability is not guaranteed for another network or date.
 - On 2026-12-07, XAUUSDT and XAGUSDT history (1h/4h/24h), latest trades and settings selection passed checks using the app's actual client.
+- On 2026-12-07, XAUUSDT, XAGUSDT and QQQUSDT loaded and refreshed concurrently; independent panel placement, removal and restoration passed checks. 26 offline tests passed.
 - There are no verified adoption, conversion, latency, CPU, memory or productivity metrics.
 - Showcase artwork is an illustration of the interaction, not a desktop capture or a live quote.
 - Text scrolling is independent of market trades. Weather copy is a sample, not a forecast. Do not promise that a viewer cannot recognize the curve.
@@ -90,6 +93,7 @@ No campaign experiments have been run. Keep prospective headline ideas in docs/M
 
 ## Changelog
 
+- v5 (2026-12-07) — Added freely combined curves, per-symbol appearance and lifecycle controls; verified concurrent market updates and migration.
 - v4 (2026-12-07) — Added gold and silver support and verified the app's live market-data paths; clarified perpetual versus spot metal quotes.
 - v3 (2026-11-11) — Added owner-requested text curves, local TXT reading and speed controls; separated scrolling from evidence of fresh market data.
 - v2 (2026-11-11) — Owner authorized public distribution; changed the primary action to a Universal DMG download and documented signing limits.

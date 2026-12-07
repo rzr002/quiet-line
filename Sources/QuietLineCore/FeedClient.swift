@@ -1,6 +1,11 @@
 import Foundation
 
-public struct FeedClient: Sendable {
+public protocol MarketFeed: Sendable {
+    func fetch(_ instrument: Instrument, range: HistoryRange) async throws -> PriceSeries
+    func latest(_ instrument: Instrument) async throws -> Observation
+}
+
+public struct FeedClient: MarketFeed {
     public init() {}
     // The futures website exposes the same public market-data schema.
     // Reuse the existing local proxy only for this app, without changing system settings.

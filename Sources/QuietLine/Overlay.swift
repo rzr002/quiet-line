@@ -12,6 +12,7 @@ final class CurveView: NSView {
     var opacity = 0.72
     var thickness = 1.3
     var onHide: (() -> Void)?
+    var onMove: ((NSPoint) -> Void)?
     var allowsInteraction = true
     var canvasBackground: NSColor?
     private var mode: CurveMode = .line
@@ -35,7 +36,7 @@ final class CurveView: NSView {
     override var isOpaque: Bool { false }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-    func configure(model: AppModel, visible: Bool) {
+    func configure(model: CurveModel, visible: Bool) {
         ink = model.ink.color
         opacity = model.opacity
         thickness = model.thickness
@@ -181,7 +182,7 @@ final class CurveView: NSView {
         guard allowsInteraction else { return }
         defer { dragStart = nil; dragOrigin = nil }
         if let origin = window?.frame.origin {
-            UserDefaults.standard.set(NSStringFromPoint(origin), forKey: "overlayOrigin")
+            onMove?(origin)
         }
     }
 }
@@ -191,13 +192,28 @@ final class OverlayController {
     let panel: CurvePanel
     let curve: CurveView
 
-    init(model: AppModel) {
+    init(model: CurveModel, index: Int = 0, occupied: [NSRect] = []) {
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        var origin = NSPoint(x: screen.maxX - model.width - 36, y: screen.maxY - model.height - 80)
-        if let saved = UserDefaults.standard.string(forKey: "overlayOrigin") {
-            let point = NSPointFromString(saved)
-            let restored = NSRect(origin: point, size: NSSize(width: model.width, height: model.height))
-            if NSScreen.screens.contains(where: { $0.visibleFrame.contains(restored) }) { origin = point }
+        let rows = max(1, Int((screen.height - 80) / (model.height + 18)))
+        func originForSlot(_ slot: Int) -> NSPoint {
+            NSPoint(x: max(screen.minX, screen.maxX - model.width - 36 - Double(slot / rows) * (model.width + 20)),
+                    y: max(screen.minY, screen.maxY - model.height - 80 - Double(slot % rows) * (model.height + 18)))
+        }
+        var origin = originForSlot(index)
+        var restored = false
+        if let point = model.savedOrigin {
+            let frame = NSRect(origin: point, size: NSSize(width: model.width, height: model.height))
+            if NSScreen.screens.contains(where: { $0.visibleFrame.contains(frame) }) { origin = point; restored = true }
+        }
+        if !restored {
+            let columns = max(1, Int((screen.width - 36) / (model.width + 20)))
+            for slot in 0..<(rows * columns) {
+                let candidate = NSRect(origin: originForSlot(slot), size: NSSize(width: model.width, height: model.height))
+                if !occupied.contains(where: { $0.insetBy(dx: -8, dy: -8).intersects(candidate) }) {
+                    origin = candidate.origin
+                    break
+                }
+            }
         }
         panel = CurvePanel(contentRect: NSRect(origin: origin, size: NSSize(width: model.width, height: model.height)),
                            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -214,10 +230,13 @@ final class OverlayController {
         panel.animationBehavior = .none
         curve = CurveView(frame: NSRect(origin: .zero, size: panel.frame.size))
         curve.autoresizingMask = [.width, .height]
+        curve.onHide = { [weak model] in model?.visible = false }
+        curve.onMove = { [weak model] in model?.saveOrigin($0) }
         panel.contentView = curve
+        model.saveOrigin(origin)
     }
 
-    func update(model: AppModel) {
+    func update(model: CurveModel) {
         let size = NSSize(width: model.width, height: model.height)
         if panel.frame.size != size {
             var frame = panel.frame
@@ -232,5 +251,29 @@ final class OverlayController {
         curve.configure(model: model, visible: model.visible)
         panel.ignoresMouseEvents = false
         if model.visible && curve.points.count >= 2 { panel.orderFrontRegardless() } else { panel.orderOut(nil) }
+    }
+
+    func close() {
+        curve.stopAnimation()
+        panel.orderOut(nil)
+        panel.close()
+    }
+}
+
+@MainActor
+final class DesktopOverlayController {
+    private(set) var overlays: [String: OverlayController] = [:]
+    func update(model: AppModel) {
+        let active = Set(model.curves.map(\.selected.id))
+        for id in Array(overlays.keys) where !active.contains(id) {
+            overlays.removeValue(forKey: id)?.close()
+        }
+        for (index, curve) in model.curves.enumerated() {
+            let id = curve.selected.id
+            let overlay = overlays[id] ?? OverlayController(model: curve, index: index,
+                                                            occupied: overlays.values.map(\.panel.frame))
+            overlays[id] = overlay
+            overlay.update(model: curve)
+        }
     }
 }

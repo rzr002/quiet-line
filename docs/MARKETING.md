@@ -35,7 +35,7 @@
 
 ## 中文介绍草稿
 
-Quiet Line 是一个 macOS 透明曲线 demo。选好标的，把一条曲线放在桌面一角；双击就能隐藏，再到设置页恢复。
+Quiet Line 是一个 macOS 透明曲线 demo。勾选想看的多个标的，把每条曲线放在桌面不同位置；双击隐藏当前一条，也能全部收起。黄金＋白银、QQQ＋BTC 都可以自由组合，每条分别调整颜色、尺寸、时间范围和文字。
 
 悬浮窗口可以显示线条和小圆点，也可以让短句或小说沿真实价格形状滚动。支持本地 TXT、滚动速度和字号调整。符号名称、行情来源、颜色和尺寸都放在单独的设置窗口里。支持 Binance 的黄金 XAUUSDT、白银 XAGUSDT、QQQUSDT、SPYUSDT、美股映射永续，以及 BTC、ETH、SOL 等现货交易对，以每 2 秒为目标间隔读取最新成交。
 
@@ -45,7 +45,7 @@ Quiet Line 是一个 macOS 透明曲线 demo。选好标的，把一条曲线放
 
 ## English draft
 
-Quiet Line puts one transparent market curve on your Mac desktop. Choose a symbol, drag the curve into place, and double-click to hide it. Restore it from settings.
+Quiet Line puts a chosen combination of transparent market curves on your Mac desktop. Check several symbols, drag each curve into place, and double-click one to hide it. Choose gold + silver, QQQ + BTC, or your own combination. Each curve has its own appearance and time range; show or hide the whole set from settings.
 
 The floating window draws a line and endpoint, or scrolling text along the real price shape. Import a local TXT novel or type a sentence, then adjust speed and font size. Symbol names and controls live in a separate settings window. It supports Binance spot pairs and perpetual contracts including gold (XAUUSDT), silver (XAGUSDT), QQQUSDT, SPYUSDT and NVDAUSDT.
 
