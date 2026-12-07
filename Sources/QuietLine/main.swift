@@ -21,6 +21,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showSettings()
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showSettings()
+        return false
+    }
     private func buildSettings() {
         settings = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 672),
                             styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
