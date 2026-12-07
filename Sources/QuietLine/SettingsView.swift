@@ -233,7 +233,7 @@ struct SettingsView: View {
                     Text("永续").tag(Venue.perpetual)
                     Text("现货").tag(Venue.spot)
                 }.labelsHidden().frame(width: 70)
-                TextField("如 QQQ、NVDA、BTCUSDT", text: $code).textFieldStyle(.roundedBorder)
+                TextField("如 QQQ、XAU、XAG、BTC", text: $code).textFieldStyle(.roundedBorder)
                     .font(.system(size: 10)).onSubmit(addInstrument)
                 Button("添加", action: addInstrument).controlSize(.small)
             }

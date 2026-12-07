@@ -44,7 +44,7 @@ Characters travel at a constant speed along the curve, slowing their horizontal 
 
 ### Install the DMG
 
-**[Download Quiet Line 0.4.1 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.4.1/Quiet-Line-0.4.1-macOS-universal.dmg)** · [ZIP alternative](https://github.com/rzr002/quiet-line/releases/download/v0.4.1/Quiet-Line-0.4.1-macOS-universal.zip)
+**[Download Quiet Line 0.4.2 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.4.2/Quiet-Line-0.4.2-macOS-universal.dmg)** · [ZIP alternative](https://github.com/rzr002/quiet-line/releases/download/v0.4.2/Quiet-Line-0.4.2-macOS-universal.zip)
 
 1. Open the DMG and drag `Quiet Line.app` onto **Applications**.
 2. Open Quiet Line from Applications. Quit an existing copy before replacing it.
@@ -72,10 +72,13 @@ You can also double-click `启动.command` in an existing source folder. Rebuild
 | Type | Built-in examples | Actual price source |
 | --- | --- | --- |
 | US ETF exposure | QQQUSDT, SPYUSDT | Binance USDⓈ-M perpetual contracts |
+| Precious metals | Gold XAUUSDT, silver XAGUSDT | Binance USDⓈ-M perpetual contracts |
 | US equity exposure | NVDAUSDT, AAPLUSDT, TSLAUSDT, MSFTUSDT, GOOGLUSDT, AMZNUSDT, METAUSDT | Binance USDⓈ-M perpetual contracts |
 | Crypto | BTC, ETH, SOL, BNB, XRP, DOGE, ADA and AVAX USDT pairs | Binance spot |
 
 QQQUSDT is selected by default. Choose 永续 (perpetual) or 现货 (spot) in settings to add another symbol.
+
+Click 黄金 · XAU (gold) or 白银 · XAG (silver) in the sidebar. Both work in line and text modes and show Binance perpetual-contract prices, which can differ from spot metal quotes.
 
 **QQQUSDT is a perpetual contract. Its price can differ from QQQ ETF shares and the Nasdaq index.** Contract availability depends on the upstream market and the current network.
 

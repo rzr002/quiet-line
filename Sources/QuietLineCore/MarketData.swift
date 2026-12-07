@@ -2,7 +2,7 @@ import Foundation
 
 public enum Venue: String, Codable, CaseIterable, Sendable {
     case spot, perpetual
-    public var title: String { self == .spot ? "加密货币 · 币安现货" : "纳指 / 美股 · 币安永续" }
+    public var title: String { self == .spot ? "加密货币 · 币安现货" : "美股 / 贵金属 · 币安永续" }
 }
 
 public struct Instrument: Identifiable, Codable, Equatable, Sendable {
@@ -25,6 +25,8 @@ public struct Instrument: Identifiable, Codable, Equatable, Sendable {
         .init(name: "纳指 100 · QQQ", symbol: "QQQUSDT", venue: .perpetual),
         .init(name: "标普 500 · SPY", symbol: "SPYUSDT", venue: .perpetual),
         .init(name: "英伟达 · NVDA", symbol: "NVDAUSDT", venue: .perpetual),
+        .init(name: "黄金 · XAU", symbol: "XAUUSDT", venue: .perpetual),
+        .init(name: "白银 · XAG", symbol: "XAGUSDT", venue: .perpetual),
         .init(name: "苹果 · AAPL", symbol: "AAPLUSDT", venue: .perpetual),
         .init(name: "特斯拉 · TSLA", symbol: "TSLAUSDT", venue: .perpetual),
         .init(name: "微软 · MSFT", symbol: "MSFTUSDT", venue: .perpetual),

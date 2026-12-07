@@ -1,7 +1,7 @@
 # Product Marketing Context
 
-**Document version:** v3
-**Last updated:** 2026-11-11
+**Document version:** v4
+**Last updated:** 2026-12-07
 **Status:** Drafted from the implementation and the owner's requirements. Marketing performance has not been measured.
 
 ## Product overview
@@ -63,6 +63,7 @@ Plain, restrained, concrete. Lead with what appears on screen. Keep the existing
 | How do I open it? | Download the Universal DMG, drag the app to Applications and open it. Source builds remain available for developers. |
 | Is it for Windows? | This demo is macOS-only. |
 | Does it track QQQ? | It reads Binance QQQUSDT perpetual prices, which can differ from QQQ ETF shares and the Nasdaq index. |
+| Can I watch gold and silver? | Choose XAUUSDT or XAGUSDT. Both are Binance perpetual contracts and may differ from spot metal quotes. |
 | Is every update a price move? | The target request interval is two seconds. Network delay and time between trades still apply. |
 | Can I compare curve heights? | The y-range is normalized to each visible window; height is not an absolute return comparison. |
 | Can I trade from it? | Only public market-data requests are implemented. |
@@ -72,6 +73,7 @@ Plain, restrained, concrete. Lead with what appears on screen. Keep the existing
 - Features are traceable to the source paths above.
 - Automated tests cover parsing, symbol routing, stale-data activity, and rolling price-series updates. A passing test count is build evidence, not a usage or market-performance claim.
 - Live requests for QQQUSDT, SPYUSDT and NVDAUSDT succeeded during development on 2026-11-11. Availability is not guaranteed for another network or date.
+- On 2026-12-07, XAUUSDT and XAGUSDT history (1h/4h/24h), latest trades and settings selection passed checks using the app's actual client.
 - There are no verified adoption, conversion, latency, CPU, memory or productivity metrics.
 - Showcase artwork is an illustration of the interaction, not a desktop capture or a live quote.
 - Text scrolling is independent of market trades. Weather copy is a sample, not a forecast. Do not promise that a viewer cannot recognize the curve.
@@ -88,6 +90,7 @@ No campaign experiments have been run. Keep prospective headline ideas in docs/M
 
 ## Changelog
 
+- v4 (2026-12-07) — Added gold and silver support and verified the app's live market-data paths; clarified perpetual versus spot metal quotes.
 - v3 (2026-11-11) — Added owner-requested text curves, local TXT reading and speed controls; separated scrolling from evidence of fresh market data.
 - v2 (2026-11-11) — Owner authorized public distribution; changed the primary action to a Universal DMG download and documented signing limits.
 - v1 (2026-11-11) — Initial context from implemented desktop behavior and owner requirements; scoped launch claims and source-only setup.

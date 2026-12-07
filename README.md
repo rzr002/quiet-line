@@ -56,7 +56,7 @@
 
 ### 下载 DMG（推荐）
 
-**[下载 Quiet Line 0.4.1 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.4.1/Quiet-Line-0.4.1-macOS-universal.dmg)** · [ZIP 备用下载](https://github.com/rzr002/quiet-line/releases/download/v0.4.1/Quiet-Line-0.4.1-macOS-universal.zip)
+**[下载 Quiet Line 0.4.2 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.4.2/Quiet-Line-0.4.2-macOS-universal.dmg)** · [ZIP 备用下载](https://github.com/rzr002/quiet-line/releases/download/v0.4.2/Quiet-Line-0.4.2-macOS-universal.zip)
 
 1. 打开 DMG，把 `Quiet Line.app` 拖到旁边的 **Applications（应用程序）**。
 2. 从「应用程序」打开 Quiet Line；已有旧版时，先从菜单栏退出旧版。
@@ -79,15 +79,18 @@ open "dist/Quiet Line.app"
 
 已有项目文件夹时，也可双击 `启动.command`。更新源码后，请重新运行构建脚本。
 
-## 纳指、美股映射与加密货币
+## 黄金、白银、纳指、美股映射与加密货币
 
 | 行情类型 | 内置示例 | 实际价格来源 |
 | --- | --- | --- |
+| 贵金属 | 黄金 XAUUSDT、白银 XAGUSDT | Binance USDⓈ-M 永续合约 |
 | 纳指 / 标普 ETF 映射 | QQQUSDT、SPYUSDT | Binance USDⓈ-M 永续合约 |
 | 美股映射 | NVDAUSDT、AAPLUSDT、TSLAUSDT、MSFTUSDT、GOOGLUSDT、AMZNUSDT、METAUSDT | Binance USDⓈ-M 永续合约 |
 | 加密货币 | BTC、ETH、SOL、BNB、XRP、DOGE、ADA、AVAX 的 USDT 交易对 | Binance 现货 |
 
 默认打开 QQQUSDT。还可以在设置页选择「永续 / 现货」，手动添加代码。
+
+查看黄金或白银，在左侧点击「黄金 · XAU」或「白银 · XAG」即可。也可选「永续」，输入 `XAU` 或 `XAG`。两者显示币安永续合约价格，可能与金银现货报价不同；普通线条和文字曲线均可使用。
 
 **这里的 QQQUSDT 是币安永续合约，其价格可能与 QQQ ETF 现货和纳斯达克指数不同。** 标的可用性以源站和当前网络返回为准。
 
