@@ -2,7 +2,7 @@ Quiet Line for Mac
 macOS 14+ | Universal: Apple Silicon + Intel
 
 安装
-1. 打开 Quiet-Line-0.5.1-macOS-universal.dmg。
+1. 打开 Quiet-Line-0.5.2-macOS-universal.dmg。
 2. 将 Quiet Line.app 拖到旁边的 Applications（应用程序）。
 3. 从「应用程序」打开 Quiet Line。
 4. 勾选多个标的，把每条透明曲线分别拖到桌面合适位置。
