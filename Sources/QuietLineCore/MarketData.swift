@@ -36,7 +36,8 @@ public struct Instrument: Identifiable, Codable, Equatable, Sendable {
         .init(name: "Bitcoin", symbol: "BTCUSDT"), .init(name: "Ethereum", symbol: "ETHUSDT"),
         .init(name: "Solana", symbol: "SOLUSDT"), .init(name: "BNB", symbol: "BNBUSDT"),
         .init(name: "XRP", symbol: "XRPUSDT"), .init(name: "Dogecoin", symbol: "DOGEUSDT"),
-        .init(name: "Cardano", symbol: "ADAUSDT"), .init(name: "Avalanche", symbol: "AVAXUSDT")
+        .init(name: "Cardano", symbol: "ADAUSDT"), .init(name: "Avalanche", symbol: "AVAXUSDT"),
+        .init(name: "Uniswap · UNI", symbol: "UNIUSDT")
     ]
 }
 
