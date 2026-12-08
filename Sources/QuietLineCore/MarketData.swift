@@ -39,7 +39,7 @@ public struct Instrument: Identifiable, Codable, Equatable, Sendable {
         .init(name: "Solana", symbol: "SOLUSDT"), .init(name: "BNB", symbol: "BNBUSDT"),
         .init(name: "XRP", symbol: "XRPUSDT"), .init(name: "Dogecoin", symbol: "DOGEUSDT"),
         .init(name: "Cardano", symbol: "ADAUSDT"), .init(name: "Avalanche", symbol: "AVAXUSDT"),
-        .init(name: "Uniswap · UNI", symbol: "UNIUSDT")
+        .init(name: "Uniswap · UNI", symbol: "UNIUSDT"), .init(name: "KAITO", symbol: "KAITOUSDT")
     ]
 }
 

@@ -48,7 +48,7 @@ Characters travel at a constant speed along the curve, slowing their horizontal 
 
 ### Install the DMG
 
-**[Download Quiet Line 0.5.2 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.5.2/Quiet-Line-0.5.2-macOS-universal.dmg)** · [ZIP alternative](https://github.com/rzr002/quiet-line/releases/download/v0.5.2/Quiet-Line-0.5.2-macOS-universal.zip)
+**[Download Quiet Line 0.5.3 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.5.3/Quiet-Line-0.5.3-macOS-universal.dmg)** · [ZIP alternative](https://github.com/rzr002/quiet-line/releases/download/v0.5.3/Quiet-Line-0.5.3-macOS-universal.zip)
 
 1. Open the DMG and drag `Quiet Line.app` onto **Applications**.
 2. Open Quiet Line from Applications. Quit an existing copy before replacing it.
@@ -79,7 +79,7 @@ You can also double-click `启动.command` in an existing source folder. Rebuild
 | Precious metals | Gold XAUUSDT, silver XAGUSDT | Binance USDⓈ-M perpetual contracts |
 | Crude oil | WTI CLUSDT, Brent BZUSDT | Binance USDⓈ-M perpetual contracts |
 | US equity exposure | NVDAUSDT, AAPLUSDT, TSLAUSDT, MSFTUSDT, GOOGLUSDT, AMZNUSDT, METAUSDT | Binance USDⓈ-M perpetual contracts |
-| Crypto | BTC, ETH, SOL, BNB, XRP, DOGE, ADA, AVAX and UNI USDT pairs | Binance spot |
+| Crypto | BTC, ETH, SOL, BNB, XRP, DOGE, ADA, AVAX, UNI and KAITO USDT pairs | Binance spot |
 
 QQQUSDT is selected by default. Choose 永续 (perpetual) or 现货 (spot) in settings to add another symbol.
 
