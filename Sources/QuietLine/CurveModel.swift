@@ -35,7 +35,19 @@ final class CurveModel: ObservableObject {
     @Published var opacity: Double = 0.72 { didSet { updatePreferences() } }
     @Published var thickness: Double = 1.3 { didSet { updatePreferences() } }
     @Published var ink: Ink = .graphite { didSet { updatePreferences() } }
-    @Published var curveMode: CurveMode = .line { didSet { updatePreferences() } }
+    @Published var curveMode: CurveMode = .line {
+        didSet {
+            updatePreferences()
+            if ready && running && volumeWidthEnabled { cancelRequest(); load(history: true) }
+        }
+    }
+    @Published var volumeWidthEnabled = false {
+        didSet {
+            updatePreferences()
+            if ready && running { cancelRequest(); load(history: true) }
+        }
+    }
+    @Published var volumeStrength = 0.65 { didSet { updatePreferences() } }
     @Published var textContent = "行到水穷处，坐看云起时。 " {
         didSet {
             guard ready else { return }
@@ -78,6 +90,8 @@ final class CurveModel: ObservableObject {
         textContent = value("textContent") as? String ?? textContent
         textSpeed = number("textSpeed", fallback: 18, limits: 0...100)
         textFontSize = number("textFontSize", fallback: 14, limits: 9...24)
+        volumeWidthEnabled = value("volumeWidthEnabled") as? Bool ?? false
+        volumeStrength = number("volumeStrength", fallback: 0.65, limits: 0...1)
         visible = defaults.object(forKey: "curve.\(instrument.id).visible") as? Bool ?? true
         ready = true
     }
@@ -123,6 +137,7 @@ final class CurveModel: ObservableObject {
         guard fetchTask == nil else { return }
         let instrument = selected
         let selectedRange = range
+        let needsVolume = volumeWidthEnabled && curveMode == .line
         let token = UUID()
         requestID = token
         loading = true
@@ -132,9 +147,11 @@ final class CurveModel: ObservableObject {
                 if history {
                     updated = try await feed.fetch(instrument, range: selectedRange)
                 } else {
+                    let snapshot = needsVolume ? try await feed.recent(instrument, range: selectedRange) : nil
                     let tick = try await feed.latest(instrument)
                     guard let self, self.requestID == token, let current = self.series else { return }
-                    updated = current.applying(tick, bucketSeconds: selectedRange.bucketSeconds, limit: selectedRange.limit)
+                    let withVolume = snapshot.map { current.merging($0, bucketSeconds: selectedRange.bucketSeconds, limit: selectedRange.limit) } ?? current
+                    updated = withVolume.applying(tick, bucketSeconds: selectedRange.bucketSeconds, limit: selectedRange.limit)
                 }
                 guard let self, !Task.isCancelled, self.requestID == token else { return }
                 self.series = updated
@@ -160,6 +177,8 @@ final class CurveModel: ObservableObject {
         defaults.set(curveMode.rawValue, forKey: key("curveMode"))
         defaults.set(textSpeed, forKey: key("textSpeed")); defaults.set(textFontSize, forKey: key("textFontSize"))
         defaults.set(visible, forKey: key("visible"))
+        defaults.set(volumeWidthEnabled, forKey: key("volumeWidthEnabled"))
+        defaults.set(volumeStrength, forKey: key("volumeStrength"))
         onVisualChange?()
     }
 }

@@ -38,11 +38,21 @@
 | 让文字组成走势 | 显示方式选「文字曲线」，输入文案或导入 TXT |
 | 阅读速度 | 调整滚动速度，设为 0 可暂停文字移动 |
 | 调整外观 | 设置颜色、不透明度、线宽和窗口宽高 |
+| 用粗细看量 | 在线条模式开启「成交量线宽」，调整「量感强弱」 |
 | 打开设置或退出 | 点击 macOS 菜单栏的曲线图标 |
 
 曲线保持置顶，设置窗口可以单独收起。浮窗不显示标的名称、数字或坐标。线条模式右端的小点在行情新鲜、连接正常时轻微呼吸，新成交到来时平滑移动。
 
 每个标的有自己的浮窗、行情更新和外观设置，一条暂时不可用不会让其他曲线消失。组合会在重启后恢复。每条曲线独立归一化，高低不能用于比较不同标的的绝对涨跌幅。
+
+## 放量变粗，缩量变细
+
+选择一条曲线，在「线条」模式中开启「成交量线宽」。各段粗细会跟随该时间段的真实 K 线成交量变化；「基础线宽」设置整体粗细，「量感强弱」控制变化幅度，设为 0% 或关闭开关可恢复等宽线条。
+
+- 1 小时、4 小时视图使用每 1 分钟成交量；24 小时视图使用每 5 分钟成交量。
+- 开启时补取最近 3 根 K 线，更新当前累计成交量及刚结束的时间段。当前未结束时间段的量会随着成交累积。
+- 只与本标的当前可见窗口内的典型成交量比较，异常大单有粗细上限。不同标的的线宽不能比较绝对成交量。
+- 每条曲线单独保存开关和强弱，默认关闭；文字模式维持原有排字。粗细表示量，价格高低仍表示走势。
 
 ## 把走势写成一段文字
 
@@ -60,7 +70,7 @@
 
 ### 下载 DMG（推荐）
 
-**[下载 Quiet Line 0.5.3 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.5.3/Quiet-Line-0.5.3-macOS-universal.dmg)** · [ZIP 备用下载](https://github.com/rzr002/quiet-line/releases/download/v0.5.3/Quiet-Line-0.5.3-macOS-universal.zip)
+**[下载 Quiet Line 0.6.0 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.6.0/Quiet-Line-0.6.0-macOS-universal.dmg)** · [ZIP 备用下载](https://github.com/rzr002/quiet-line/releases/download/v0.6.0/Quiet-Line-0.6.0-macOS-universal.zip)
 
 1. 打开 DMG，把 `Quiet Line.app` 拖到旁边的 **Applications（应用程序）**。
 2. 从「应用程序」打开 Quiet Line；已有旧版时，先从菜单栏退出旧版。

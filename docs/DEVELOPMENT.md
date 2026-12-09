@@ -35,6 +35,8 @@ swift test --disable-sandbox
 
 单元测试不请求网络。覆盖范围包括：交易对输入、现货/永续路由、行情错误、成交时间、滚动时间桶、曲线归一化、数据过期、文字循环布局、长文本定位及 TXT 编码，以及多曲线组合增删、独立偏好、旧设置迁移、独立错误、隐藏恢复和取消请求后的晚到响应。
 
+成交量测试覆盖 K 线量与价格时间对齐、重复快照不累加、已结束时间段修正、实时成交更新保留整段量且不倒退价格、线宽范围、异常量与关闭效果，以及线条/文字模式的独立轮询策略。
+
 有网络时可手动验证内置 QQQUSDT、SPYUSDT、NVDAUSDT 的历史曲线和最新成交：
 
 ```bash
@@ -92,6 +94,16 @@ QUIETLINE_PROXY_PORT=7890 "dist/Quiet Line.app/Contents/MacOS/QuietLine"
 
 文字以沿曲线的实际路程推进，每帧根据屏幕上的折线弧长定位字形，避免恒定横向速度导致文字在陡处突然加速上下移动。文字保持正向，按字形尺寸留出间距；价格曲线的高低与峰谷保留完整。核心布局保留横向定位用于兼容，浮窗与预览均启用 `alongCurve`。
 
+## 成交量线宽
+
+`Observation.volume` 保存对应 K 线数组索引 5 的成交量，缺失或非法值为 nil；最新 `aggTrades.q` 仅是单笔聚合成交量，不用作整根 K 线的量。价格和量使用同一时间桶，1/4 小时为 60 秒，24 小时为 300 秒。
+
+线条模式开启功能后，每次轮询取最近 3 根 K 线再取最新成交。`PriceSeries.merging` 按时间桶替换累计量，并修正刚结束的 K 线；重叠快照不重复相加，当前桶保留时间更晚的成交价格。`applying` 的同桶最新价格更新保留已有累计量，新桶在获得快照前量为 nil。关闭后恢复原有的最新成交轮询，文字模式也不增加快照请求。
+
+`VolumeLineWidth` 以可见窗口正成交量的中位数为参照，使用受限对数缩放；最大效果下宽度为基础线宽的 0.5–3.5 倍，实际效果由 0–1 的强弱插值。缺失量或全零量窗口使用基础线宽。绘制时在透明层内使用不透明圆头分段，再统一合成不透明度，避免接头反复叠加变深。价格坐标和文字排字不参与量的缩放。
+
+每条独立保存 `volumeWidthEnabled`（默认 false）与 `volumeStrength`（默认 0.65）。开启、关闭及切换相关显示模式时刷新历史，防止沿用缺少成交量的旧桶。
+
 
 ## 目录
 
@@ -111,4 +123,5 @@ QUIETLINE_PROXY_PORT=7890 "dist/Quiet Line.app/Contents/MacOS/QuietLine"
 
 - [Binance TradFi 永续合约](https://www.binance.com/en/academy/articles/tradfi-assets-you-can-trade-on-binance-futures)
 - [Binance 合约行情接口](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Compressed-Aggregate-Trades-List)
+- [Binance 现货 K 线与成交数据](https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints)
 - [Apple 透明窗口](https://developer.apple.com/documentation/appkit/nswindow/isopaque)

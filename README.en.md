@@ -28,11 +28,18 @@ Check several symbols to build your own combination, such as gold + silver or QQ
 | Hide or show everything | Use 全部隐藏 / 全部显示 in settings or the menu bar |
 | Form the curve with text | Select 文字曲线 (Text curve), type text or import a TXT file |
 | Adjust its appearance | Change color, opacity, stroke width and dimensions |
+| See volume in the stroke | Enable 成交量线宽 (Volume width) in line mode and adjust 量感强弱 (Strength) |
 | Open settings or quit | Use the curve icon in the macOS menu bar |
 
 The borderless window stays above other windows while settings can be closed separately. Its small endpoint breathes while the data is fresh and the connection is healthy. New prices move the endpoint with a short transition.
 
 Each symbol has its own window, saved position, appearance and feed updates. One unavailable feed does not stop the others. Your combination is restored after restarting. Curves are normalized independently; their heights do not compare absolute returns.
+
+## Volume-weighted line width
+
+Enable 成交量线宽 (Volume width) for a curve in line mode. Higher-volume periods draw thicker segments; quieter periods draw thinner ones. Adjust the base stroke width and effect strength separately. Zero strength or turning the option off restores a uniform stroke.
+
+The 1h and 4h views use 1-minute candle volume; the 24h view uses 5-minute volume. Recent candles refresh cumulative volume for the current period and finalize closed periods. Width is relative to the same symbol's visible window, with capped extremes, so widths do not compare absolute volume across symbols. Settings are independent per curve and default to off. Text rendering stays the same.
 
 ## Read along the curve
 
@@ -48,7 +55,7 @@ Characters travel at a constant speed along the curve, slowing their horizontal 
 
 ### Install the DMG
 
-**[Download Quiet Line 0.5.3 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.5.3/Quiet-Line-0.5.3-macOS-universal.dmg)** · [ZIP alternative](https://github.com/rzr002/quiet-line/releases/download/v0.5.3/Quiet-Line-0.5.3-macOS-universal.zip)
+**[Download Quiet Line 0.6.0 for Mac](https://github.com/rzr002/quiet-line/releases/download/v0.6.0/Quiet-Line-0.6.0-macOS-universal.dmg)** · [ZIP alternative](https://github.com/rzr002/quiet-line/releases/download/v0.6.0/Quiet-Line-0.6.0-macOS-universal.zip)
 
 1. Open the DMG and drag `Quiet Line.app` onto **Applications**.
 2. Open Quiet Line from Applications. Quit an existing copy before replacing it.

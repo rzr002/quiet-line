@@ -242,7 +242,18 @@ private struct CurveSettingsView: View {
             }
             sliderRow("不透明度", value: $model.opacity, range: 0.15...1, valueText: "\(Int(model.opacity * 100))%")
             if model.curveMode == .line {
-                sliderRow("线宽", value: $model.thickness, range: 0.6...3, valueText: String(format: "%.1f", model.thickness))
+                sliderRow("基础线宽", value: $model.thickness, range: 0.6...3, valueText: String(format: "%.1f", model.thickness))
+                HStack {
+                    label("成交量线宽")
+                    Spacer()
+                    Toggle("成交量线宽", isOn: $model.volumeWidthEnabled).labelsHidden().toggleStyle(.switch).controlSize(.mini)
+                }
+                if model.volumeWidthEnabled {
+                    sliderRow("量感强弱", value: $model.volumeStrength, range: 0...1,
+                              valueText: "\(Int((model.volumeStrength * 100).rounded()))%")
+                    Text("放量变粗、缩量变细，按本条每 \(Int(model.range.bucketSeconds / 60)) 分钟成交量比较；当前时间段为累计量。")
+                        .font(.system(size: 10)).foregroundStyle(muted)
+                }
             }
             sliderRow("宽度", value: $model.width, range: 160...720, valueText: "\(Int(model.width))")
             sliderRow("高度", value: $model.height, range: 36...180, valueText: "\(Int(model.height))")

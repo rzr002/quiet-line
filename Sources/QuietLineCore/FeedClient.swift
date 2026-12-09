@@ -3,6 +3,13 @@ import Foundation
 public protocol MarketFeed: Sendable {
     func fetch(_ instrument: Instrument, range: HistoryRange) async throws -> PriceSeries
     func latest(_ instrument: Instrument) async throws -> Observation
+    func recent(_ instrument: Instrument, range: HistoryRange) async throws -> PriceSeries
+}
+
+public extension MarketFeed {
+    func recent(_ instrument: Instrument, range: HistoryRange) async throws -> PriceSeries {
+        try await fetch(instrument, range: range)
+    }
 }
 
 public struct FeedClient: MarketFeed {
@@ -25,6 +32,10 @@ public struct FeedClient: MarketFeed {
     public func latest(_ instrument: Instrument) async throws -> Observation {
         let data = try await request("aggTrades?symbol=\(instrument.symbol)&limit=1", venue: instrument.venue ?? .spot)
         return try SeriesDecoder.binanceTrade(data)
+    }
+    public func recent(_ instrument: Instrument, range: HistoryRange) async throws -> PriceSeries {
+        let data = try await request("klines?symbol=\(instrument.symbol)&interval=\(range.interval)&limit=3", venue: instrument.venue ?? .spot)
+        return try SeriesDecoder.binance(data)
     }
     private func request(_ path: String, venue: Venue) async throws -> Data {
         let base = venue == .perpetual ? "https://www.binance.com/fapi/v1/" : "https://data-api.binance.vision/api/v3/"

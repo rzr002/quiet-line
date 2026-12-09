@@ -54,19 +54,43 @@ public enum HistoryRange: Int, CaseIterable, Codable, Sendable {
 public struct Observation: Equatable, Sendable {
     public let time: Date
     public let price: Double
-    public init(time: Date, price: Double) { self.time = time; self.price = price }
+    public let volume: Double?
+    public init(time: Date, price: Double, volume: Double? = nil) {
+        self.time = time; self.price = price
+        self.volume = volume.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
+    }
 }
 
 public struct PriceSeries: Sendable {
     public let points: [Observation]
     public let source: String
     public init(points: [Observation], source: String) { self.points = points; self.source = source }
+    public func merging(_ snapshot: PriceSeries, bucketSeconds: Double, limit: Int) -> PriceSeries {
+        guard bucketSeconds.isFinite, bucketSeconds > 0, limit >= 2 else { return self }
+        let valid = (points + snapshot.points).filter { $0.price.isFinite && $0.price > 0 && $0.time.timeIntervalSince1970.isFinite }
+        guard let newest = valid.map({ floor($0.time.timeIntervalSince1970 / bucketSeconds) }).max() else { return self }
+        var buckets: [Double: Observation] = [:]
+        for point in points where point.time.timeIntervalSince1970.isFinite {
+            buckets[floor(point.time.timeIntervalSince1970 / bucketSeconds)] = point
+        }
+        for point in snapshot.points where point.price.isFinite && point.price > 0 && point.time.timeIntervalSince1970.isFinite {
+            let bucket = floor(point.time.timeIntervalSince1970 / bucketSeconds)
+            if bucket == newest, let previous = buckets[bucket], previous.time > point.time {
+                // Candle timestamps are bucket opens. Keep the newer trade's price/time,
+                // but replace its cumulative volume instead of summing overlapping snapshots.
+                let volume = [previous.volume, point.volume].compactMap { $0 }.max()
+                buckets[bucket] = Observation(time: previous.time, price: previous.price, volume: volume)
+            } else { buckets[bucket] = point }
+        }
+        let updated = buckets.keys.sorted().suffix(limit).compactMap { buckets[$0] }
+        return PriceSeries(points: updated, source: source)
+    }
     public func applying(_ tick: Observation, bucketSeconds: Double, limit: Int) -> PriceSeries {
         guard tick.price.isFinite, tick.price > 0, bucketSeconds > 0, limit >= 2,
               let last = points.last, tick.time >= last.time else { return self }
         var next = points
         if floor(tick.time.timeIntervalSince1970 / bucketSeconds) == floor(last.time.timeIntervalSince1970 / bucketSeconds) {
-            next[next.count - 1] = tick
+            next[next.count - 1] = Observation(time: tick.time, price: tick.price, volume: tick.volume ?? last.volume)
         } else { next.append(tick) }
         return PriceSeries(points: Array(next.suffix(limit)), source: source)
     }
@@ -90,7 +114,8 @@ public enum SeriesDecoder {
         let points = rows.compactMap { row -> Observation? in
             guard row.count >= 5, let millis = row[0] as? Double, millis.isFinite,
                   let text = row[4] as? String, let price = Double(text), price.isFinite, price > 0 else { return nil }
-            return Observation(time: Date(timeIntervalSince1970: millis / 1000), price: price)
+            let volume = row.count > 5 ? (row[5] as? String).flatMap(Double.init) : nil
+            return Observation(time: Date(timeIntervalSince1970: millis / 1000), price: price, volume: volume)
         }.sorted { $0.time < $1.time }
         guard points.count >= 2 else { throw FeedError.noData }
         return PriceSeries(points: points, source: "Binance · 最新成交每 2 秒更新")

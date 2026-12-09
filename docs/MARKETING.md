@@ -37,7 +37,7 @@
 
 Quiet Line 是一个 macOS 透明曲线 demo。勾选想看的多个标的，把每条曲线放在桌面不同位置；双击隐藏当前一条，也能全部收起。黄金＋白银、QQQ＋BTC 都可以自由组合，每条分别调整颜色、尺寸、时间范围和文字。
 
-悬浮窗口可以显示线条和小圆点，也可以让短句或小说沿真实价格形状滚动。支持本地 TXT、滚动速度和字号调整。符号名称、行情来源、颜色和尺寸都放在单独的设置窗口里。支持 Binance 的黄金 XAUUSDT、白银 XAGUSDT、QQQUSDT、SPYUSDT、美股映射永续，以及 BTC、ETH、SOL 等现货交易对，以每 2 秒为目标间隔读取最新成交。
+悬浮窗口可以显示线条和小圆点，也可以让短句或小说沿真实价格形状滚动。线条模式可开启成交量线宽，让放量区段更粗、缩量区段更细，并单独调整强弱。支持本地 TXT、滚动速度和字号调整。符号名称、行情来源、颜色和尺寸都放在单独的设置窗口里。支持 Binance 的黄金 XAUUSDT、白银 XAGUSDT、QQQUSDT、SPYUSDT、美股映射永续，以及 BTC、ETH、SOL 等现货交易对，以每 2 秒为目标间隔读取最新成交。
 
 当前提供 macOS 14+ Universal DMG，包含 Apple Silicon 与 Intel 架构。版本尚未经过 Apple 公证。价格来源是对应币安市场，可能与美股现货不同。
 
@@ -47,7 +47,7 @@ Quiet Line 是一个 macOS 透明曲线 demo。勾选想看的多个标的，把
 
 Quiet Line puts a chosen combination of transparent market curves on your Mac desktop. Check several symbols, drag each curve into place, and double-click one to hide it. Choose gold + silver, QQQ + BTC, or your own combination. Each curve has its own appearance and time range; show or hide the whole set from settings.
 
-The floating window draws a line and endpoint, or scrolling text along the real price shape. Import a local TXT novel or type a sentence, then adjust speed and font size. Symbol names and controls live in a separate settings window. It supports Binance spot pairs and perpetual contracts including gold (XAUUSDT), silver (XAGUSDT), QQQUSDT, SPYUSDT and NVDAUSDT.
+The floating window draws a line and endpoint, or scrolling text along the real price shape. Optional volume-weighted strokes make higher-volume periods thicker, with adjustable strength. Import a local TXT novel or type a sentence, then adjust speed and font size. Symbol names and controls live in a separate settings window. It supports Binance spot pairs and perpetual contracts including gold (XAUUSDT), silver (XAGUSDT), QQQUSDT, SPYUSDT and NVDAUSDT.
 
 Download the Universal DMG for macOS 14+ (Apple Silicon and Intel). This early build is not Apple-notarized. The settings interface is in Chinese. Perpetual-contract prices can differ from the underlying shares or index.
 

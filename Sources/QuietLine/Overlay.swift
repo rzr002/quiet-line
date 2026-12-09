@@ -26,6 +26,9 @@ final class CurveView: NSView {
     private var textOffset = 0.0
     private var lastAnimationAt: Date?
     private var visible = false
+    private var volumeWidthEnabled = false
+    private var volumeStrength = 0.65
+    private var lineWidths: [Double] = []
     private var lastPointAt: Date?
     private var receivedAt: Date?
     private var animationTimer: Timer?
@@ -42,6 +45,8 @@ final class CurveView: NSView {
         thickness = model.thickness
         mode = model.curveMode
         textSpeed = model.textSpeed
+        volumeWidthEnabled = model.volumeWidthEnabled
+        volumeStrength = model.volumeStrength
         if text != model.textContent || fontSize != model.textFontSize {
             text = model.textContent
             fontSize = model.textFontSize
@@ -72,6 +77,8 @@ final class CurveView: NSView {
             transitionBegan = Date()
         }
         points = next
+        let volumes = series?.points.filter { $0.price.isFinite && $0.price > 0 }.map(\.volume) ?? []
+        lineWidths = VolumeLineWidth.widths(volumes: volumes, base: thickness, strength: volumeStrength, enabled: volumeWidthEnabled)
         self.lastPointAt = series?.points.last?.time
         self.receivedAt = receivedAt
         self.visible = visible
@@ -129,10 +136,12 @@ final class CurveView: NSView {
         let now = Date()
         let endpoint = displayedEndpoint(at: now)!
         let path = CGMutablePath()
+        var positions: [CGPoint] = []
         for (index, point) in points.enumerated() {
             let displayed = index == points.count - 1 ? endpoint : point
             let position = CGPoint(x: inset + displayed.x * max(0, bounds.width - inset * 2),
                                    y: inset + displayed.y * max(0, bounds.height - inset * 2))
+            positions.append(position)
             if index == 0 { path.move(to: position) } else { path.addLine(to: position) }
         }
         context.setShouldAntialias(true)
@@ -140,8 +149,26 @@ final class CurveView: NSView {
         context.setLineWidth(thickness)
         context.setLineCap(.round)
         context.setLineJoin(.round)
-        context.addPath(path)
-        context.strokePath()
+        if volumeWidthEnabled && lineWidths.count == positions.count && lineWidths.contains(where: { abs($0 - thickness) > 0.0001 }) {
+            // Draw opaque segments into one layer so overlapping rounded joins do
+            // not become darker than the rest of a translucent curve.
+            context.saveGState()
+            context.setAlpha(opacity)
+            context.beginTransparencyLayer(auxiliaryInfo: nil)
+            context.setAlpha(1)
+            context.setStrokeColor(ink.withAlphaComponent(1).cgColor)
+            for index in 1..<positions.count {
+                context.setLineWidth((lineWidths[index - 1] + lineWidths[index]) / 2)
+                context.move(to: positions[index - 1])
+                context.addLine(to: positions[index])
+                context.strokePath()
+            }
+            context.endTransparencyLayer()
+            context.restoreGState()
+        } else {
+            context.addPath(path)
+            context.strokePath()
+        }
         let end = CGPoint(x: inset + endpoint.x * max(0, bounds.width - inset * 2),
                           y: inset + endpoint.y * max(0, bounds.height - inset * 2))
         if updating(at: now) {
@@ -150,7 +177,7 @@ final class CurveView: NSView {
             context.setFillColor(ink.withAlphaComponent(opacity * (0.08 + breath * 0.10)).cgColor)
             context.fillEllipse(in: CGRect(x: end.x - radius, y: end.y - radius, width: radius * 2, height: radius * 2))
         }
-        let radius = max(1.65, thickness * 0.85)
+        let radius = max(1.65, (lineWidths.last ?? thickness) * 0.85)
         context.setFillColor(ink.withAlphaComponent(opacity).cgColor)
         context.fillEllipse(in: CGRect(x: end.x - radius, y: end.y - radius, width: radius * 2, height: radius * 2))
     }

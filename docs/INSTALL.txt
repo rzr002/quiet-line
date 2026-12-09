@@ -2,7 +2,7 @@ Quiet Line for Mac
 macOS 14+ | Universal: Apple Silicon + Intel
 
 安装
-1. 打开 Quiet-Line-0.5.3-macOS-universal.dmg。
+1. 打开 Quiet-Line-0.6.0-macOS-universal.dmg。
 2. 将 Quiet Line.app 拖到旁边的 Applications（应用程序）。
 3. 从「应用程序」打开 Quiet Line。
 4. 勾选多个标的，把每条透明曲线分别拖到桌面合适位置。
@@ -13,6 +13,12 @@ macOS 14+ | Universal: Apple Silicon + Intel
 双击只隐藏当前这条。再次显示时，打开设置，选择标的，点「显示本条」。
 「全部隐藏 / 全部显示」可统一收起或恢复组合；菜单栏也提供同样操作。
 组合、每条位置和外观均会在重启后恢复。
+
+成交量线宽
+在线条模式开启「成交量线宽」，对应时间段放量时加粗、缩量时变细。
+用「量感强弱」调整幅度，0% 或关闭开关可恢复等宽线条。
+1/4 小时视图按每分钟成交量，24 小时按每 5 分钟；当前时间段使用累计量。
+开关和强弱按标的独立保存，默认关闭；不同标的线宽不能比较绝对成交量。
 
 文字曲线
 在设置里将「显示方式」切到「文字曲线」，输入短句或点「导入 TXT…」读取小说。
@@ -44,6 +50,8 @@ English
 4. Click a symbol name to edit its appearance. Use 显示本条 to restore it, or 全部显示 to show all.
 5. Select 文字曲线 (Text curve) to type a sentence or import a local TXT novel.
    Adjust speed (0 pauses) and font size. Text follows the real market shape and loops.
+6. In line mode, enable 成交量线宽 (Volume width) to thicken higher-volume periods.
+   Adjust 量感强弱 (Strength); zero or disabling the option restores a uniform line.
 
 This demo is ad-hoc signed and has not been notarized by Apple. A first-launch security
 prompt is possible. Verify the release source and SHA256 checksums, then follow Apple's

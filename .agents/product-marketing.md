@@ -1,7 +1,7 @@
 # Product Marketing Context
 
-**Document version:** v5
-**Last updated:** 2026-12-07
+**Document version:** v6
+**Last updated:** 2026-12-09
 **Status:** Drafted from the implementation and the owner's requirements. Marketing performance has not been measured.
 
 ## Product overview
@@ -40,6 +40,7 @@ The distinctive behavior to show is the actual transparent curve: one selected s
 | Real prices move each endpoint | Independent history and trade requests per symbol, targeted every two seconds | Sources/QuietLineCore/FeedClient.swift; Sources/QuietLine/CurveModel.swift |
 | Watch a chosen combination | Checkbox selection, independent windows and per-symbol saved settings | Sources/QuietLine/AppModel.swift; Sources/QuietLine/Overlay.swift |
 | A quiet desktop appearance | Adjustable color, opacity, thickness and dimensions | Sources/QuietLine/SettingsView.swift |
+| See volume without a separate panel | Optional stroke width from real candle volume, with per-curve strength controls | Sources/QuietLineCore/VolumeLineWidth.swift; Sources/QuietLine/Overlay.swift |
 | Read a sentence or novel along the shape | Local TXT import, looping text, adjustable speed and font size | Sources/QuietLineCore/TextCurve.swift; Sources/QuietLine/SettingsView.swift; Sources/QuietLine/Overlay.swift |
 
 ## Customer language
@@ -50,6 +51,7 @@ Owner's design requirements, not external testimonials:
 - “双击就是隐藏，要再次开启就去那页面里点出”
 - “可以把小说和股票曲线结合，或者一个固定的句子进行循环”
 - “同时显示黄金和白银两条曲线或者和别的标的，我自己随意组合”
+- “根据成交量当时的线条就越粗”
 
 Use: 一条线、透明、曲线、双击隐藏、设置页恢复、macOS demo。
 Avoid: invisible, undetectable, guaranteed real time, full stock-market coverage, guaranteed privacy, trading terminal, proven productivity gains.
@@ -80,6 +82,8 @@ Plain, restrained, concrete. Lead with what appears on screen. Keep the existing
 - There are no verified adoption, conversion, latency, CPU, memory or productivity metrics.
 - Showcase artwork is an illustration of the interaction, not a desktop capture or a live quote.
 - Text scrolling is independent of market trades. Weather copy is a sample, not a forecast. Do not promise that a viewer cannot recognize the curve.
+- Volume width compares candle volume within the same symbol's visible window. It does not compare absolute volume between assets, alter price coordinates or change text rendering. The incomplete candle's volume is cumulative.
+- On 2026-12-09, 33 offline tests passed; BTC spot and WTI perpetual refreshed real candle volumes. Offscreen checks confirmed thicker high-volume segments with identical price coordinates and text rendering.
 
 ## Goals
 
@@ -93,6 +97,7 @@ No campaign experiments have been run. Keep prospective headline ideas in docs/M
 
 ## Changelog
 
+- v6 (2026-12-09) — Added optional volume-weighted strokes and per-curve effect strength, documented candle granularity and relative scaling.
 - v5 (2026-12-07) — Added freely combined curves, per-symbol appearance and lifecycle controls; verified concurrent market updates and migration.
 - v4 (2026-12-07) — Added gold and silver support and verified the app's live market-data paths; clarified perpetual versus spot metal quotes.
 - v3 (2026-11-11) — Added owner-requested text curves, local TXT reading and speed controls; separated scrolling from evidence of fresh market data.

@@ -39,6 +39,8 @@ import QuietLineCore
         model.selectCurve(gold)
         model.selectedCurve.width = 480
         model.selectedCurve.ink = .amber
+        model.selectedCurve.volumeWidthEnabled = true
+        model.selectedCurve.volumeStrength = 0.9
         model.selectedCurve.textContent = "一川烟草，满城风絮，梅子黄时雨。"
         model.selectCurve(silver)
         model.selectedCurve.width = 240
@@ -49,10 +51,13 @@ import QuietLineCore
         restored.selectCurve(gold)
         #expect(restored.selectedCurve.width == 480)
         #expect(restored.selectedCurve.ink == .amber)
+        #expect(restored.selectedCurve.volumeWidthEnabled)
+        #expect(restored.selectedCurve.volumeStrength == 0.9)
         #expect(restored.selectedCurve.textContent.contains("梅子黄时雨"))
         restored.selectCurve(silver)
         #expect(restored.selectedCurve.width == 240)
         #expect(restored.selectedCurve.ink == .sage)
+        #expect(!restored.selectedCurve.volumeWidthEnabled)
         #expect(!restored.selectedCurve.visible)
         model.stop(); restored.stop()
     }
@@ -145,6 +150,58 @@ import QuietLineCore
         #expect(model.curves.count == 1)
         #expect(model.curves[0].selected.symbol == "XAGUSDT")
         #expect(model.curves[0].series != nil)
+    }
+
+    @Test func volumePollingRefreshesCandleTotalsOnlyForEnabledLineCurves() async throws {
+        let (defaults, name) = preferences()
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set(["perpetual:XAUUSDT", "perpetual:XAGUSDT"], forKey: "desktopCurves")
+        let feed = VolumeTestFeed()
+        let model = AppModel(defaults: defaults, feed: feed)
+        defer { model.stop() }
+        let line = model.curves[0], text = model.curves[1]
+        line.volumeWidthEnabled = true
+        text.volumeWidthEnabled = true
+        text.curveMode = .text
+        model.start()
+        for _ in 0..<400 {
+            if line.series?.points.last?.volume == 8, await feed.latestCount(text.selected.id) > 0 { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(line.series?.points.last?.volume == 8)
+        #expect(line.series?.points.last?.price == 201)
+        #expect(text.series?.points.last?.volume == 2)
+        #expect(await feed.recentCount(line.selected.id) > 0)
+        #expect(await feed.recentCount(text.selected.id) == 0)
+        line.volumeWidthEnabled = false
+        let recentCount = await feed.recentCount(line.selected.id)
+        let latestCount = await feed.latestCount(line.selected.id)
+        for _ in 0..<400 {
+            if await feed.latestCount(line.selected.id) > latestCount { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(await feed.recentCount(line.selected.id) == recentCount)
+        #expect(await feed.latestCount(line.selected.id) > latestCount)
+    }
+}
+
+private actor VolumeTestFeed: MarketFeed {
+    private var recents: [String: Int] = [:]
+    private var ticks: [String: Int] = [:]
+    func recentCount(_ id: String) -> Int { recents[id, default: 0] }
+    func latestCount(_ id: String) -> Int { ticks[id, default: 0] }
+    func fetch(_ instrument: Instrument, range: HistoryRange) async throws -> PriceSeries {
+        PriceSeries(points: [.init(time: Date(timeIntervalSince1970: 60), price: 198, volume: 1),
+                             .init(time: Date(timeIntervalSince1970: 120), price: 199, volume: 2)], source: instrument.id)
+    }
+    func recent(_ instrument: Instrument, range: HistoryRange) async throws -> PriceSeries {
+        recents[instrument.id, default: 0] += 1
+        return PriceSeries(points: [.init(time: Date(timeIntervalSince1970: 60), price: 198, volume: 5),
+                                    .init(time: Date(timeIntervalSince1970: 120), price: 200, volume: 8)], source: instrument.id)
+    }
+    func latest(_ instrument: Instrument) async throws -> Observation {
+        ticks[instrument.id, default: 0] += 1
+        return Observation(time: Date(timeIntervalSince1970: 145), price: 201)
     }
 }
 
